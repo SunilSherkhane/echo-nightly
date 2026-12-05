@@ -32,26 +32,27 @@ object AppUpdater {
         val appType = BuildConfig.BUILD_TYPE
         val version = appVersion()
 
-        val url = runCatching {
+        val url = try {
             when (appType) {
                 "stable" -> {
                     val currentVersion = version.substringBefore('_')
                     val updateUrl = "https://api.github.com/repos/$githubRepo/releases"
-                    getGithubUpdateUrl(currentVersion, updateUrl, client) ?: return null
+                    getGithubUpdateUrl(currentVersion, updateUrl, client)
                 }
 
                 "nightly" -> {
                     val hash = version.substringBefore("(").substringAfter('_')
-                    val id = getGithubWorkflowId(hash, githubRepo, client) ?: return null
+                    val id = getGithubWorkflowId(hash, githubRepo, client)
                     "https://nightly.link/$githubRepo/actions/runs/$id/artifact.zip"
                 }
 
-                else -> return null
+                else -> null
             }
-        }.getOrElse {
-            throwableFlow.emit(it)
-            return null
+        } catch (e: Exception) {
+            reportUpdateError(app, e)
+            null
         }
+        val downloadUrl = url ?: return null
 
         messageFlow.emit(
             Message(
@@ -60,16 +61,29 @@ object AppUpdater {
                 }
             )
         )
-        return runCatching {
-            val download = downloadUpdate(app.context, url, client).getOrThrow()
+        return try {
+            val download = downloadUpdate(app.context, downloadUrl, client).getOrThrow()
             if (appType == "stable") download else unzipApk(download)
-        }.getOrElse {
-            throwableFlow.emit(it)
-            return null
+        } catch (e: Exception) {
+            reportUpdateError(app, e)
+            null
         }
     }
 
-    private val githubRegex = Regex("https://api\\.github\\.com/repos/([^/]*)/([^/]*)/")
+    private suspend fun reportUpdateError(app: App, error: Throwable) {
+        val detail = if (error is UpdateException) error.cause?.message else error.message
+        app.throwFlow.emit(error)
+        app.messageFlow.emit(
+            Message(
+                app.context.getString(
+                    R.string.update_failed,
+                    detail ?: error.javaClass.simpleName
+                )
+            )
+        )
+    }
+
+    private val githubRegex = Regex("""https://api[.](github)[.](com)/repos/([^/]+)/([^/]+)/""")
     suspend fun getGithubUpdateUrl(
         currentVersion: String,
         updateUrl: String,
@@ -101,14 +115,16 @@ object AppUpdater {
         hash: String,
         githubRepo: String,
         client: OkHttpClient
-    ) = runCatching {
+    ): Long {
         val url =
-            "https://api.github.com/repos/$githubRepo/actions/workflows/nightly.yml/runs?per_page=1&conclusion=success"
+            "https://api.github.com/repos/$githubRepo/actions/workflows/nightly.yml/runs?per_page=100&conclusion=success"
         val request = Request.Builder().url(url).build()
-        client.newCall(request).await().body.string().toData<GithubRunsResponse>().getOrThrow()
-            .workflowRuns.firstOrNull { it.sha.take(7) != hash }?.id
-    }.getOrElse {
-        throw Exception("Failed to fetch workflow ID", it)
+        val body = client.newCall(request).await().use { it.body?.string() }
+            ?: throw Exception("Empty response from GitHub API")
+        val run = body.toData<GithubRunsResponse>().getOrThrow().workflowRuns
+            .firstOrNull { it.sha.take(7) == hash }
+            ?: throw Exception("No successful nightly build for commit $hash")
+        return run.id
     }
 
     @Serializable
@@ -146,26 +162,41 @@ object AppUpdater {
         client: OkHttpClient
     ) = runIOCatching {
         val request = Request.Builder().url(url).build()
-        val res = client.newCall(request).await().body.byteStream()
-        val file = context.getTempFile()
-        res.use { input -> file.outputStream().use { output -> input.copyTo(output) } }
-        file
+        client.newCall(request).await().use { response ->
+            if (!response.isSuccessful) {
+                throw Exception("Update download failed (HTTP ${response.code})")
+            }
+            val body = response.body
+                ?: throw Exception("Update download failed: empty response")
+            val file = context.getTempFile()
+            body.byteStream().use { input ->
+                file.outputStream().use { output -> input.copyTo(output) }
+            }
+            file
+        }
     }
 
     private fun unzipApk(file: File): File {
-        val zipFile = ZipFile(file)
-        val apkFile = File.createTempFile("temp", ".apk", file.parentFile!!)
-        zipFile.use { zip ->
-            val apkEntry = zip.entries().asSequence().firstOrNull {
-                !it.isDirectory && it.name.endsWith(".apk")
-            } ?: throw Exception("No APK file found in the zip")
-            zip.getInputStream(apkEntry).use { input ->
-                apkFile.outputStream().use { output ->
-                    input.copyTo(output)
-                }
-            }
+        val header = file.inputStream().use { it.readNBytes(2) }
+        if (header.size < 2 || header[0] != 'P'.code.toByte() || header[1] != 'K'.code.toByte()) {
+            throw Exception("Update is not a valid APK or zip archive")
         }
-        return apkFile
+        ZipFile(file).use { zip ->
+            val apkEntry = zip.entries().asSequence().firstOrNull {
+                !it.isDirectory && it.name.endsWith(".apk", ignoreCase = true)
+            }
+            if (apkEntry != null) {
+                val apkFile = File.createTempFile("temp", ".apk", file.parentFile!!)
+                zip.getInputStream(apkEntry).use { input ->
+                    apkFile.outputStream().use { output -> input.copyTo(output) }
+                }
+                return apkFile
+            }
+            val entries = zip.entries().asSequence().map { it.name }.toList()
+            val isApk = entries.any { it == "AndroidManifest.xml" } && entries.any { it.endsWith(".dex") }
+            if (isApk) return file
+            throw Exception("No APK file found in the update")
+        }
     }
 
     suspend fun getUpdateFileUrl(

@@ -104,7 +104,10 @@ class ExtensionsViewModel(
                 activity.saveToCache("last_update_check", 0)
                 awaitInstallation(appApk).getOrThrow()
             } else extensionLoader.all.value.forEach { updateExt(it) }
-        }.getOrElse { app.throwFlow.emit(it) }
+        }.getOrElse { error ->
+            app.throwFlow.emit(error)
+            message(app.context.getString(R.string.update_failed, error.message ?: error.javaClass.simpleName))
+        }
     }
 
     data class PromptResult(
