@@ -1,12 +1,16 @@
 package dev.brahmkshatriya.echo
 
 import android.content.Context
+import android.graphics.Color
 import android.graphics.Color.TRANSPARENT
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
+import android.view.ViewGroup
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.ui.platform.ComposeView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.add
 import androidx.fragment.app.commit
@@ -25,6 +29,9 @@ import dev.brahmkshatriya.echo.ui.extensions.ExtensionsViewModel.Companion.confi
 import dev.brahmkshatriya.echo.ui.main.MainFragment
 import dev.brahmkshatriya.echo.ui.player.PlayerFragment
 import dev.brahmkshatriya.echo.ui.player.PlayerFragment.Companion.PLAYER_COLOR
+import dev.brahmkshatriya.echo.ui.theme.EchoStyle
+import dev.brahmkshatriya.echo.ui.theme.EchoTheme
+import dev.brahmkshatriya.echo.ui.theme.LiquidBackground
 import dev.brahmkshatriya.echo.utils.ContextUtils.getSettings
 import dev.brahmkshatriya.echo.utils.PermsUtils.checkAppPermissions
 import dev.brahmkshatriya.echo.utils.ui.UiUtils.isNightMode
@@ -59,6 +66,8 @@ open class MainActivity : AppCompatActivity() {
         setupExceptionHandler(setupSnackBar(uiViewModel, binding.root))
         checkAppPermissions { extensionLoader.setPermGranted() }
         configureExtensionsUpdater()
+        val style = getUiStyle()
+        if (style != EchoStyle.Classic) applyLiquidBackdrop(style)
         supportFragmentManager.commit {
             if (savedInstanceState != null) return@commit
             add<MainFragment>(R.id.navHostFragment, "main")
@@ -67,12 +76,56 @@ open class MainActivity : AppCompatActivity() {
         setupIntents(uiViewModel)
     }
 
+    private fun getUiStyle(): EchoStyle =
+        when (getSettings().getString(UI_STYLE_KEY, "liquid")) {
+            "glass" -> EchoStyle.Glass
+            "liquid" -> EchoStyle.Liquid
+            else -> EchoStyle.Classic
+        }
+
+    /**
+     * Lays a Compose liquid backdrop behind the View-based UI so the glass/liquid
+     * design language can be used with the existing screen hierarchy.
+     */
+    private fun applyLiquidBackdrop(style: EchoStyle) {
+        val dark = isNightMode()
+        window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        val content = findViewById(android.R.id.content) as ViewGroup
+        val backdrop = ComposeView(this).apply {
+            setContent {
+                EchoTheme(style = style, darkTheme = dark) {
+                    LiquidBackground(darkTheme = dark) { }
+                }
+            }
+        }
+        content.addView(
+            backdrop,
+            0,
+            ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+            ),
+        )
+        findViewById<androidx.coordinatorlayout.widget.CoordinatorLayout>(R.id.coordinatorLayout)
+            .setBackgroundColor(Color.TRANSPARENT)
+
+        // Let the liquid backdrop read through the navigation bar too.
+        findViewById<com.google.android.material.navigation.NavigationBarView>(R.id.navView)
+            .setBackgroundColor(
+                Color.argb(
+                    if (dark) 0xB3 else 0xCC,
+                    0x0B, 0x12, 0x18,
+                )
+            )
+    }
+
     companion object {
         const val THEME_KEY = "theme"
         const val AMOLED_KEY = "amoled"
         const val BIG_COVER = "big_cover"
         const val CUSTOM_THEME_KEY = "custom_theme"
         const val COLOR_KEY = "color"
+        const val UI_STYLE_KEY = "ui_style"
 
         fun Context.getAppTheme(): Int {
             val settings = getSettings()

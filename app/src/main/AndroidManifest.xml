@@ -105,6 +105,11 @@
         </activity>
 
         <activity
+            android:name=".ui.theme.GlassDemoActivity"
+            android:exported="true"
+            android:theme="@style/Default" />
+
+        <activity
             android:name=".MainActivity$Back"
             android:enableOnBackInvokedCallback="true"
             android:enabled="false"

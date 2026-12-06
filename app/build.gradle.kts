@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.ksp)
     alias(libs.plugins.kotlinx.serialization)
+    alias(libs.plugins.compose.compiler)
 
     alias(libs.plugins.gms) apply false
     alias(libs.plugins.crashlytics) apply false
@@ -46,6 +47,7 @@ android {
     buildFeatures {
         buildConfig = true
         viewBinding = true
+        compose = true
     }
 
     androidResources {
@@ -75,6 +77,9 @@ dependencies {
     implementation(libs.bundles.koin)
     implementation(libs.bundles.media3)
     implementation(libs.bundles.coil)
+    implementation(platform(libs.compose.bom))
+    implementation(libs.bundles.compose)
+    debugImplementation(libs.compose.ui.tooling)
 
     implementation(libs.pikolo)
     implementation(libs.fadingedgelayout)

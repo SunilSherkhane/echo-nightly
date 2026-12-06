@@ -17,6 +17,7 @@ import dev.brahmkshatriya.echo.MainActivity.Companion.BACK_ANIM
 import dev.brahmkshatriya.echo.MainActivity.Companion.BIG_COVER
 import dev.brahmkshatriya.echo.MainActivity.Companion.COLOR_KEY
 import dev.brahmkshatriya.echo.MainActivity.Companion.CUSTOM_THEME_KEY
+import dev.brahmkshatriya.echo.MainActivity.Companion.UI_STYLE_KEY
 import dev.brahmkshatriya.echo.MainActivity.Companion.THEME_KEY
 import dev.brahmkshatriya.echo.MainActivity.Companion.defaultColor
 import dev.brahmkshatriya.echo.R
@@ -141,6 +142,22 @@ class SettingsLookFragment : BaseSettingsFragment() {
                 layoutResource = R.layout.preference_category
                 screen.addPreference(this)
 
+                MaterialListPreference(context).apply {
+                    key = UI_STYLE_KEY
+                    title = getString(R.string.ui_style)
+                    summary = getString(R.string.ui_style_summary)
+                    layoutResource = R.layout.preference
+                    isIconSpaceReserved = false
+                    entries = context.resources.getStringArray(R.array.ui_styles)
+                    entryValues = arrayOf("classic", "glass", "liquid")
+                    value = preferences.getString(UI_STYLE_KEY, "liquid")
+                    onPreferenceChangeListener = Preference.OnPreferenceChangeListener { _, _ ->
+                        requireActivity().recreate()
+                        true
+                    }
+                    addPreference(this)
+                }
+
                 SwitchPreferenceCompat(context).apply {
                     key = BIG_COVER
                     title = getString(R.string.big_cover)
@@ -213,7 +230,7 @@ class SettingsLookFragment : BaseSettingsFragment() {
 
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             when (key) {
-                THEME_KEY, CUSTOM_THEME_KEY, COLOR_KEY, AMOLED_KEY,
+                THEME_KEY, CUSTOM_THEME_KEY, COLOR_KEY, AMOLED_KEY, UI_STYLE_KEY,
                 BIG_COVER, NAVBAR_GRADIENT, BACKGROUND_GRADIENT,
                     -> {
                     requireActivity().recreate()

@@ -173,6 +173,14 @@
         <item>System</item>
     </string-array>
 
+    <string name="ui_style">UI Style</string>
+    <string name="ui_style_summary">Classic, frosted glass or liquid gradients</string>
+    <string-array name="ui_styles">
+        <item>Classic</item>
+        <item>Glass</item>
+        <item>Liquid</item>
+    </string-array>
+
     <string name="custom_theme_color">Custom Theme Color</string>
     <string name="custom_theme_color_summary">Use a custom theme color, instead of system theme.</string>
     <string name="add_color">Add color</string>
@@ -232,6 +240,9 @@
     <string name="info">Info</string>
     <string name="seekbar">Seekbar</string>
     <string name="shuffle">Shuffle</string>
+    <string name="failed_to_load">Failed to load</string>
+    <string name="failed_to_load_more">Failed to load more</string>
+    <string name="retry">Retry</string>
     <string name="previous">Previous</string>
     <string name="play">Play</string>
     <string name="next">Next</string>
