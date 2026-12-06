@@ -18,6 +18,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import dev.brahmkshatriya.echo.R
 import dev.brahmkshatriya.echo.databinding.DialogPlayerAudioFxBinding
 import dev.brahmkshatriya.echo.databinding.FragmentAudioFxBinding
+import dev.brahmkshatriya.echo.playback.audio.SoundSettings
 import dev.brahmkshatriya.echo.playback.listener.EffectsListener.Companion.BASS_BOOST
 import dev.brahmkshatriya.echo.playback.listener.EffectsListener.Companion.CHANGE_PITCH
 import dev.brahmkshatriya.echo.playback.listener.EffectsListener.Companion.CUSTOM_EFFECTS
@@ -106,9 +107,18 @@ class AudioEffectsBottomSheet : BottomSheetDialogFragment() {
             pitchSwitch.setOnCheckedChangeListener { _, isChecked ->
                 settings.edit { putBoolean(CHANGE_PITCH, isChecked) }
             }
-            bassBoostSlider.value = settings.getInt(BASS_BOOST, 0).toFloat()
-            bassBoostSlider.addOnChangeListener { _, value, _ ->
-                settings.edit { putInt(BASS_BOOST, value.toInt()) }
+            spatialSlider.value = settings.getInt(SoundSettings.SPATIAL_WIDTH, 0).toFloat()
+            spatialSlider.addOnChangeListener { _, value, _ ->
+                settings.edit { putInt(SoundSettings.SPATIAL_WIDTH, value.toInt()) }
+            }
+            val clarity = if (settings.contains(SoundSettings.CLARITY)) {
+                settings.getInt(SoundSettings.CLARITY, 0)
+            } else {
+                settings.getInt(BASS_BOOST, 0)
+            }
+            claritySlider.value = clarity.toFloat()
+            claritySlider.addOnChangeListener { _, value, _ ->
+                settings.edit { putInt(SoundSettings.CLARITY, value.toInt()) }
             }
             equalizer.setOnClickListener { onEqualizerClicked() }
         }

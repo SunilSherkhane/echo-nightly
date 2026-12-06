@@ -5,8 +5,6 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.media.audiofx.AudioEffect
-import android.media.audiofx.Equalizer
-import android.media.audiofx.LoudnessEnhancer
 import androidx.annotation.OptIn
 import androidx.core.content.edit
 import androidx.media3.common.MediaItem
@@ -15,9 +13,8 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import dev.brahmkshatriya.echo.extensions.ExtensionUtils.copyTo
+import dev.brahmkshatriya.echo.playback.audio.SoundSettings
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlin.math.pow
-import kotlin.math.roundToInt
 
 @OptIn(UnstableApi::class)
 class EffectsListener(
@@ -32,6 +29,9 @@ class EffectsListener(
     }
 
     private val settings: SharedPreferences = context.globalFx()
+    init {
+        SoundSettings.refresh(settings)
+    }
     private var oldSettings = settings
     private fun applyCustomEffects() {
         oldSettings.unregisterOnSharedPreferenceChangeListener(listener)
@@ -40,10 +40,10 @@ class EffectsListener(
         oldSettings = current
         current.registerOnSharedPreferenceChangeListener(listener)
         applyPlayback(current)
-        effects.applySettings(current)
+        SoundSettings.refresh(current)
     }
 
-    private fun createEffects() = Effects(exoPlayer.audioSessionId)
+    private fun createEffects() = Effects()
 
     private fun applyPlayback(settings: SharedPreferences) {
         val index = settings.getInt(PLAYBACK_SPEED, speedRange.indexOf(1f))
@@ -62,42 +62,14 @@ class EffectsListener(
         context.broadcastAudioSession()
         audioSessionFlow.value = audioSessionId
         effects = createEffects()
-        effects.applySettings(oldSettings)
+        SoundSettings.refresh(oldSettings)
     }
 
-    class Effects(sessionId: Int) {
-        private val equalizer = runCatching { Equalizer(0, sessionId) }.getOrNull()
-        private val gain = runCatching { LoudnessEnhancer(sessionId) }.getOrNull()
-        private fun applyBassBoost(strength: Int) = runCatching {
-            if (strength == 0) {
-                equalizer?.setEnabled(false)
-                gain?.setEnabled(false)
-                return@runCatching
-            }
-            gain?.setEnabled(true)
-            equalizer?.setEnabled(true)
-            equalizer?.apply {
-                val value =
-                    (strength * bandLevelRange.last().toDouble() / 10).roundToInt().toShort()
-                val zero = numberOfBands.toDouble() * 2 / 3
-                for (it in 0 until numberOfBands) {
-                    val v = (-(it - zero).pow(3) * value / zero.pow(3)).roundToInt()
-                    setBandLevel(it.toShort(), v.toShort())
-                }
-            }
-            val g = (strength.toDouble().pow(1.toDouble() / 3) * 1600).roundToInt()
-            gain?.setTargetGain(g)
-        }
-
-        fun release() {
-            runCatching {
-                equalizer?.release()
-                gain?.release()
-            }
-        }
+    class Effects {
+        fun release() {}
 
         fun applySettings(settings: SharedPreferences) {
-            applyBassBoost(settings.getInt(BASS_BOOST, 0))
+            SoundSettings.refresh(settings)
         }
     }
 

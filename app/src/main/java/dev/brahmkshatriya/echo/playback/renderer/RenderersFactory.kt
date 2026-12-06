@@ -2,6 +2,7 @@ package dev.brahmkshatriya.echo.playback.renderer
 
 import android.content.Context
 import androidx.media3.common.audio.SonicAudioProcessor
+import dev.brahmkshatriya.echo.playback.audio.SoundProcessor
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.audio.DefaultAudioSink
@@ -30,7 +31,7 @@ class RenderersFactory(
             .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
             .setAudioProcessorChain(
                 DefaultAudioSink.DefaultAudioProcessorChain(
-                    emptyArray(), silenceSkippingAudioProcessor, SonicAudioProcessor()
+                    arrayOf(SoundProcessor()), silenceSkippingAudioProcessor, SonicAudioProcessor()
                 )
             )
             .build()

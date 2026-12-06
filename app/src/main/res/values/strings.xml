@@ -98,6 +98,10 @@
     <string name="change_pitch_with_speed">Change pitch with speed</string>
     <string name="bass_boost">Bass Boost</string>
     <string name="bass_boost_desc">Larger value may distort the sound.</string>
+    <string name="spatial">Spatial / Open Room</string>
+    <string name="spatial_desc">Widen the stereo image for a more open room.</string>
+    <string name="clarity">Clarity</string>
+    <string name="clarity_desc">Firm bass, less mud, more presence and air at the same loudness.</string>
     <string name="change_pitch_with_speed_desc">Get that slow-motion sound</string>
     <string name="equalizer">Equalizer</string>
     <string name="equalizer_summary">Open the device equalizer settings</string>
