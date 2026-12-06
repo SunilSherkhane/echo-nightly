@@ -83,7 +83,7 @@ object AppUpdater {
         )
     }
 
-    private val githubRegex = Regex("""https://api[.](github)[.](com)/repos/([^/]+)/([^/]+)/""")
+    private val githubRegex = Regex("""https://api[.](?:github)[.](?:com)/repos/([^/]+)/([^/]+)/""")
     suspend fun getGithubUpdateUrl(
         currentVersion: String,
         updateUrl: String,
@@ -177,8 +177,9 @@ object AppUpdater {
     }
 
     private fun unzipApk(file: File): File {
-        val header = file.inputStream().use { it.readNBytes(2) }
-        if (header.size < 2 || header[0] != 'P'.code.toByte() || header[1] != 'K'.code.toByte()) {
+        val header = ByteArray(2)
+        val headerRead = file.inputStream().use { it.read(header) }
+        if (headerRead < 2 || header[0] != 'P'.code.toByte() || header[1] != 'K'.code.toByte()) {
             throw Exception("Update is not a valid APK or zip archive")
         }
         ZipFile(file).use { zip ->
