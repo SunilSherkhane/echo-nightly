@@ -1,8 +1,11 @@
 package dev.brahmkshatriya.echo.playback.renderer
 
 import android.content.Context
+import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.audio.SonicAudioProcessor
+import dev.brahmkshatriya.echo.playback.audio.SoundSettings.OutputSettings
 import dev.brahmkshatriya.echo.playback.audio.SoundProcessor
+import dev.brahmkshatriya.echo.playback.listener.EffectsListener.Companion.globalFx
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.audio.DefaultAudioSink
@@ -12,6 +15,12 @@ import androidx.media3.exoplayer.audio.SilenceSkippingAudioProcessor
 class RenderersFactory(
     context: Context
 ) : DefaultRenderersFactory(context) {
+
+    private val outputPrefs = context.globalFx()
+    private val forceFloatOutput =
+        outputPrefs.getString(OutputSettings.OUTPUT_PRECISION, "float_32") == "float_32"
+    private val bitPerfect =
+        outputPrefs.getString(OutputSettings.BIT_PERFECT_OUTPUT, "off") == "on"
 
     override fun buildAudioSink(
         context: Context,
@@ -25,14 +34,17 @@ class RenderersFactory(
             0,
             256,
         )
+        val processorChain: Array<AudioProcessor> = if (bitPerfect) {
+            arrayOf(SoundProcessor(), silenceSkippingAudioProcessor)
+        } else {
+            arrayOf(SoundProcessor(), silenceSkippingAudioProcessor, SonicAudioProcessor())
+        }
 
         DefaultAudioSink.Builder(context)
-            .setEnableFloatOutput(enableFloatOutput)
+            .setEnableFloatOutput(forceFloatOutput)
             .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
             .setAudioProcessorChain(
-                DefaultAudioSink.DefaultAudioProcessorChain(
-                    arrayOf(SoundProcessor()), silenceSkippingAudioProcessor, SonicAudioProcessor()
-                )
+                DefaultAudioSink.DefaultAudioProcessorChain(*processorChain)
             )
             .build()
     }

@@ -15,7 +15,6 @@ import dev.brahmkshatriya.echo.ui.common.UiViewModel.Companion.applyContentInset
 import dev.brahmkshatriya.echo.ui.common.UiViewModel.Companion.applyInsets
 import dev.brahmkshatriya.echo.ui.extensions.login.LoginFragment.Companion.bind
 import dev.brahmkshatriya.echo.ui.player.audiofx.AudioEffectsBottomSheet.Companion.bind
-import dev.brahmkshatriya.echo.ui.player.audiofx.AudioEffectsBottomSheet.Companion.onEqualizerClicked
 import dev.brahmkshatriya.echo.utils.ui.AutoClearedValue.Companion.autoCleared
 import dev.brahmkshatriya.echo.utils.ui.FastScrollerHelper
 
@@ -35,7 +34,7 @@ class AudioEffectsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         binding.bind(this)
         binding.extensionIcon.isVisible = false
-        binding.toolBar.title = getString(R.string.audio_fx)
+        binding.toolBar.title = getString(R.string.playback)
         childFragmentManager.beginTransaction().replace(R.id.genericFragmentContainer, fragment)
             .commit()
 
@@ -60,7 +59,7 @@ class AudioEffectsFragment : Fragment() {
             return binding.root
         }
 
-        fun bind() = binding.bind(requireContext().globalFx()) { onEqualizerClicked() }
+        fun bind() = binding.bind(requireContext().globalFx())
 
         override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
             bind()

@@ -23,7 +23,7 @@
             app:layout_scrollFlags="scroll|snap"
             app:menu="@menu/refresh_menu"
             app:navigationIcon="@drawable/ic_close"
-            app:title="@string/audio_fx"
+            app:title="@string/playback"
             app:titleCentered="true" />
 
         <TextView
@@ -33,7 +33,7 @@
             android:layout_marginHorizontal="24dp"
             android:alpha="0.66"
             android:gravity="center"
-            android:text="@string/audio_fx_desc"
+            android:text="@string/playback_desc"
             android:textColor="?attr/colorOnSurface"
             app:layout_scrollFlags="scroll|snap" />
 

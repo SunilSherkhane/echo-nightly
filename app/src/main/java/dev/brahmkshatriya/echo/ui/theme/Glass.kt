@@ -41,6 +41,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.text.font.FontWeight
@@ -356,19 +357,23 @@ fun LiquidButton(
 fun LiquidBackground(
     modifier: Modifier = Modifier,
     darkTheme: Boolean = isSystemInDarkTheme(),
+    glassStyle: GlassStyle = GlassStyle.Liquid,
     content: @Composable () -> Unit,
 ) {
+    val accentColor = MaterialTheme.colorScheme.primary
     val transition = rememberInfiniteTransition(label = "liquid")
-    val drift by transition.animateFloat(
+
+    val sweep by transition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(18000, easing = LinearEasing),
+            animation = tween(14000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart,
         ),
-        label = "drift",
+        label = "sweep",
     )
 
+    // Base colors and blobs (animated backdrop)
     val baseColors = if (darkTheme) {
         listOf(Color(0xFF05080C), Color(0xFF071018), Color(0xFF05080C))
     } else {
@@ -391,6 +396,18 @@ fun LiquidBackground(
         )
     }
 
+    // Style-specific blur and overlay layers
+    val blurRadius: Dp = when (glassStyle) {
+        GlassStyle.Frosted -> 180.dp
+        GlassStyle.Clear -> 120.dp
+        GlassStyle.HeavyFrost -> 220.dp
+        GlassStyle.Tinted -> 160.dp
+        GlassStyle.Smoke -> 140.dp
+        GlassStyle.Liquid -> 150.dp
+    }
+    val sweepAlpha = if (darkTheme) 0.055f else 0.09f
+    val vignetteAlpha = if (darkTheme) 0.42f else 0.10f
+
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -410,13 +427,62 @@ fun LiquidBackground(
                 Modifier
                     .align(alignment)
                     .offset(
-                x = (local * 70).dp,
-                y = ((1f - local) * 60).dp,
-            )
+                        x = (local * 70).dp,
+                        y = ((1f - local) * 60).dp,
+                    )
                     .size(if (darkTheme) 640.dp else 540.dp)
-                    .blur(radius = 150.dp)
+                    .blur(radius = blurRadius)
                     .background(color.copy(alpha = alpha))
             )
+        }
+        // Soft moving specular sweep, the liquid-light highlight that sells the glass.
+        Box(
+            Modifier
+                .fillMaxSize()
+                .rotate(18f)
+                .background(
+                    Brush.linearGradient(
+                        0f to Color.Transparent,
+                        sweep to Color.White.copy(alpha = sweepAlpha),
+                        1f to Color.Transparent,
+                    )
+                )
+        )
+        // Style-specific overlay layers
+        when (glassStyle) {
+            GlassStyle.Frosted -> Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(Color.White.copy(alpha = if (darkTheme) 0.06f else 0.10f))
+            )
+            GlassStyle.HeavyFrost -> Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(Color.White.copy(alpha = if (darkTheme) 0.18f else 0.22f))
+            )
+            GlassStyle.Tinted -> Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(accentColor.copy(alpha = if (darkTheme) 0.10f else 0.14f))
+            )
+            GlassStyle.Smoke -> Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = if (darkTheme) 0.18f else 0.22f))
+            )
+            GlassStyle.Liquid -> Box(
+                Modifier
+                    .fillMaxSize()
+                    .rotate(32f)
+                    .background(
+                        Brush.linearGradient(
+                            0f to Color.Transparent,
+                            (sweep + 0.3f) % 1f to Color.White.copy(alpha = if (darkTheme) 0.03f else 0.05f),
+                            1f to Color.Transparent,
+                        )
+                    )
+            )
+            GlassStyle.Clear -> {}
         }
         // Soft vignette so content stays readable near the edges.
         Box(
@@ -424,7 +490,7 @@ fun LiquidBackground(
                 .fillMaxSize()
                 .background(
                     Brush.radialGradient(
-                        colors = listOf(Color.Transparent, Color.Black.copy(alpha = if (darkTheme) 0.42f else 0.10f)),
+                        colors = listOf(Color.Transparent, Color.Black.copy(alpha = vignetteAlpha)),
                         radius = 720f,
                     )
                 )

@@ -21,6 +21,7 @@ import dev.brahmkshatriya.echo.MainActivity.Companion.UI_STYLE_KEY
 import dev.brahmkshatriya.echo.MainActivity.Companion.THEME_KEY
 import dev.brahmkshatriya.echo.MainActivity.Companion.defaultColor
 import dev.brahmkshatriya.echo.R
+import dev.brahmkshatriya.echo.ui.theme.GlassStyle
 import dev.brahmkshatriya.echo.common.models.ImageHolder.Companion.toResourceImageHolder
 import dev.brahmkshatriya.echo.playback.MediaItemUtils.SHOW_BACKGROUND
 import dev.brahmkshatriya.echo.ui.common.UiViewModel.Companion.BACKGROUND_GRADIENT
@@ -151,6 +152,27 @@ class SettingsLookFragment : BaseSettingsFragment() {
                     entries = context.resources.getStringArray(R.array.ui_styles)
                     entryValues = arrayOf("classic", "glass", "liquid")
                     value = preferences.getString(UI_STYLE_KEY, "liquid")
+                    onPreferenceChangeListener = Preference.OnPreferenceChangeListener { _, _ ->
+                        requireActivity().recreate()
+                        true
+                    }
+                    addPreference(this)
+                }
+
+                MaterialListPreference(context).apply {
+                    key = MainActivity.Companion.GLASS_STYLE_KEY
+                    title = getString(R.string.glass_style)
+                    summary = getString(R.string.glass_style_summary)
+                    layoutResource = R.layout.preference
+                    isIconSpaceReserved = false
+                    entries = context.resources.getStringArray(R.array.glass_styles)
+                    entryValues = GlassStyle.entryValues
+                    value = GlassStyle.fromEntryValue(
+                        preferences.getString(
+                            MainActivity.Companion.GLASS_STYLE_KEY,
+                            GlassStyle.Liquid.entryValue
+                        )
+                    ).entryValue
                     onPreferenceChangeListener = Preference.OnPreferenceChangeListener { _, _ ->
                         requireActivity().recreate()
                         true

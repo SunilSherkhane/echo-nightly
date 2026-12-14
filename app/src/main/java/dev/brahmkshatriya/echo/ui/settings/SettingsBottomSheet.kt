@@ -1,5 +1,6 @@
 package dev.brahmkshatriya.echo.ui.settings
 
+import android.app.Dialog
 import android.graphics.drawable.Animatable
 import android.os.Build.BRAND
 import android.os.Build.DEVICE
@@ -41,12 +42,19 @@ import dev.brahmkshatriya.echo.utils.ContextUtils.getArch
 import dev.brahmkshatriya.echo.utils.ContextUtils.getSettings
 import dev.brahmkshatriya.echo.utils.ContextUtils.observe
 import dev.brahmkshatriya.echo.utils.ui.UiUtils.configureBottomBar
+import dev.brahmkshatriya.echo.ui.theme.enableBackdropBlur
 import org.koin.androidx.viewmodel.ext.android.activityViewModel
 import kotlin.random.Random
 
 class SettingsBottomSheet : BottomSheetDialogFragment(R.layout.dialog_settings) {
     private val viewModel by activityViewModel<LoginUserListViewModel>()
     private val downloadVM by activityViewModel<DownloadViewModel>()
+
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        val dialog = super.onCreateDialog(savedInstanceState)
+        dialog.enableBackdropBlur()
+        return dialog
+    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val binding = DialogSettingsBinding.bind(view)
@@ -67,6 +75,16 @@ class SettingsBottomSheet : BottomSheetDialogFragment(R.layout.dialog_settings) 
         binding.player.setOnClickListener {
             dismiss()
             requireActivity().openFragment<SettingsPlayerFragment>()
+        }
+
+        binding.audio.setOnClickListener {
+            dismiss()
+            requireActivity().openFragment<SettingsAudioFragment>()
+        }
+
+        binding.history.setOnClickListener {
+            dismiss()
+            requireActivity().openFragment<HistoryFragment>()
         }
 
         binding.lookAndFeel.setOnClickListener {

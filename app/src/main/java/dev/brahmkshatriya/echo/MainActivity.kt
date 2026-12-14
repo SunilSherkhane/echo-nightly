@@ -31,6 +31,7 @@ import dev.brahmkshatriya.echo.ui.player.PlayerFragment
 import dev.brahmkshatriya.echo.ui.player.PlayerFragment.Companion.PLAYER_COLOR
 import dev.brahmkshatriya.echo.ui.theme.EchoStyle
 import dev.brahmkshatriya.echo.ui.theme.EchoTheme
+import dev.brahmkshatriya.echo.ui.theme.GlassStyle
 import dev.brahmkshatriya.echo.ui.theme.LiquidBackground
 import dev.brahmkshatriya.echo.utils.ContextUtils.getSettings
 import dev.brahmkshatriya.echo.utils.PermsUtils.checkAppPermissions
@@ -67,7 +68,8 @@ open class MainActivity : AppCompatActivity() {
         checkAppPermissions { extensionLoader.setPermGranted() }
         configureExtensionsUpdater()
         val style = getUiStyle()
-        if (style != EchoStyle.Classic) applyLiquidBackdrop(style)
+        val glassStyle = getGlassStyle()
+        if (style != EchoStyle.Classic) applyLiquidBackdrop(style, glassStyle)
         supportFragmentManager.commit {
             if (savedInstanceState != null) return@commit
             add<MainFragment>(R.id.navHostFragment, "main")
@@ -87,14 +89,14 @@ open class MainActivity : AppCompatActivity() {
      * Lays a Compose liquid backdrop behind the View-based UI so the glass/liquid
      * design language can be used with the existing screen hierarchy.
      */
-    private fun applyLiquidBackdrop(style: EchoStyle) {
+    private fun applyLiquidBackdrop(style: EchoStyle, glassStyle: GlassStyle) {
         val dark = isNightMode()
         window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         val content = findViewById(android.R.id.content) as ViewGroup
         val backdrop = ComposeView(this).apply {
             setContent {
-                EchoTheme(style = style, darkTheme = dark) {
-                    LiquidBackground(darkTheme = dark) { }
+                EchoTheme(style = style, darkTheme = dark, glassStyle = glassStyle) {
+                    LiquidBackground(darkTheme = dark, glassStyle = glassStyle) { }
                 }
             }
         }
@@ -119,6 +121,9 @@ open class MainActivity : AppCompatActivity() {
             )
     }
 
+    private fun getGlassStyle(): GlassStyle =
+        GlassStyle.fromEntryValue(getSettings().getString(GLASS_STYLE_KEY, GlassStyle.Liquid.entryValue))
+
     companion object {
         const val THEME_KEY = "theme"
         const val AMOLED_KEY = "amoled"
@@ -126,6 +131,7 @@ open class MainActivity : AppCompatActivity() {
         const val CUSTOM_THEME_KEY = "custom_theme"
         const val COLOR_KEY = "color"
         const val UI_STYLE_KEY = "ui_style"
+        const val GLASS_STYLE_KEY = "glass_style"
 
         fun Context.getAppTheme(): Int {
             val settings = getSettings()

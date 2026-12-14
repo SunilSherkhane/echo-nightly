@@ -108,6 +108,12 @@
                     app:icon="@drawable/ic_play_circle" />
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/audio"
+                    style="@style/SideBarButton"
+                    android:text="@string/audio"
+                    app:icon="@drawable/ic_equalizer" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/lookAndFeel"
                     style="@style/SideBarButton"
                     android:text="@string/look_and_feel"
@@ -134,6 +140,14 @@
                     android:layout_weight="1"
                     android:text="@string/downloads"
                     app:icon="@drawable/ic_download_for_offline" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/history"
+                    style="@style/SideBarButton"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="@string/history"
+                    app:icon="@drawable/ic_history" />
 
 
                 <com.google.android.material.button.MaterialButton

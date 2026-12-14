@@ -9,4 +9,5 @@
     <color name="amoled_bg_semi">#54FFFFFF</color>
     <color name="amoled_fg">@color/black</color>
     <color name="amoled_fg_semi">#14000000</color>
+    <color name="glass_surface">#CCFFFFFF</color>
 </resources>

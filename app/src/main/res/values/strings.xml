@@ -7,7 +7,7 @@
     <string name="feed">Feed</string>
     <string name="x_permission_required">%1$s Permission Required</string>
     <string name="x_was_not_granted">%1$s was not granted</string>
-    <string name="audio">Audio</string>
+    <string name="audio">Audio effect &amp; Output</string>
     <string name="audio_permission_summary">To access your local music library</string>
     <string name="read_storage">Read Storage</string>
     <string name="write_storage">Write Storage</string>
@@ -62,6 +62,11 @@
     <string name="download_progress">Download Progress</string>
     <string name="downloads">Downloads</string>
 
+    <string name="history">History</string>
+    <string name="history_songs">Songs played</string>
+    <string name="history_hours">Hours played</string>
+    <string name="history_note">Your listening history is saved on this device.</string>
+
     <string name="downloaded_x">Downloaded %1$s</string>
 
     <string name="logout_and_login">Logout and Login</string>
@@ -93,6 +98,7 @@
     <string name="audio_fx">Audio Effects</string>
     <string name="audio_fx_summary">Effects applied for all songs</string>
     <string name="audio_fx_desc">Change the audio effects for the current track.</string>
+    <string name="playback_desc">Adjust playback speed and pitch for this track.</string>
     <string name="reset">Reset</string>
     <string name="playback_speed">Playback Speed</string>
     <string name="change_pitch_with_speed">Change pitch with speed</string>
@@ -105,6 +111,23 @@
     <string name="change_pitch_with_speed_desc">Get that slow-motion sound</string>
     <string name="equalizer">Equalizer</string>
     <string name="equalizer_summary">Open the device equalizer settings</string>
+    <string name="equalizer_require_playback">Start playback to open the equalizer</string>
+    <string name="equalizer_fifteen">Fifteen bands, tone and balance</string>
+    <string name="clarity_beta">Clarity (Beta)</string>
+    <string name="spatial_beta">Spatial audio (Beta)</string>
+    <string name="system_audio_effects">System audio effects</string>
+    <string name="system_audio_effects_desc">Let the phone\'s own effects (Dolby, SoundAlive, system equalizer) process playback. Restart Echo to apply.</string>
+    <string name="bit_perfect_output">Bit-perfect output</string>
+    <string name="bit_perfect_desc">Audio goes through Android\'s mixer and echo\'s effects. Restart Echo to apply.</string>
+    <string name="on">On</string>
+    <string name="output_precision">Output precision (Beta)</string>
+    <string name="pcm_16">16-bit PCM</string>
+    <string name="float_32">32-bit float</string>
+    <string name="output_precision_summary">AudioTrack · Pixel 10 · 48.0 kHz · 32-bit float. Float keeps hi-res files in 32-bit all the way to the output, effects included. 16-bit is dithered once, after the effects. Takes effect after a restart.</string>
+    <string name="prefer_usb_dac">Prefer USB DAC (Beta)</string>
+    <string name="prefer_usb_dac_desc">Send audio to a USB DAC whenever one is plugged in</string>
+    <string name="effects">EFFECTS</string>
+    <string name="output_bit_perfect">OUTPUT AND BIT-PERFECT</string>
 
     <string name="stream_quality">Stream Quality</string>
     <string name="stream_quality_summary">Select the default quality of the stream</string>
@@ -166,8 +189,31 @@
     <string name="update_failed">Update failed: %1$s</string>
 
     <string name="look_and_feel">Look and Feel</string>
-
     <string name="ui">UI</string>
+
+    <string name="glass_style_frosted">Frosted</string>
+    <string name="glass_style_frosted_desc">Soft blur under a light film</string>
+    <string name="glass_style_clear">Clear</string>
+    <string name="glass_style_clear_desc">Thin glass that lets most of the colour through</string>
+    <string name="glass_style_heavy_frost">Heavy frost</string>
+    <string name="glass_style_heavy_frost_desc">Thick, milky glass that hides what\'s behind it</string>
+    <string name="glass_style_tinted">Tinted</string>
+    <string name="glass_style_tinted_desc">Glass washed with your accent colour</string>
+    <string name="glass_style_smoke">Smoke</string>
+    <string name="glass_style_smoke_desc">Dark smoked glass with deep contrast</string>
+    <string name="glass_style_liquid">Liquid</string>
+    <string name="glass_style_liquid_desc">Apple\'s Liquid Glass: softly frosted, the edges bend and split the light, with a bright rim (Android 13+)</string>
+    <string name="glass_style">Glass Style</string>
+    <string name="glass_style_summary">Choose the character of the glass surfaces and liquid backdrop</string>
+
+    <string-array name="glass_styles">
+        <item>@string/glass_style_frosted</item>
+        <item>@string/glass_style_clear</item>
+        <item>@string/glass_style_heavy_frost</item>
+        <item>@string/glass_style_tinted</item>
+        <item>@string/glass_style_smoke</item>
+        <item>@string/glass_style_liquid</item>
+    </string-array>
 
     <string name="theme">Theme</string>
     <string name="theme_summary">Want to be blind?</string>

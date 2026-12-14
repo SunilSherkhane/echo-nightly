@@ -135,6 +135,7 @@ fun EchoTheme(
     dynamicColor: Boolean = true,
     amoled: Boolean = false,
     style: EchoStyle = EchoStyle.Classic,
+    glassStyle: GlassStyle = GlassStyle.Liquid,
     content: @Composable () -> Unit,
 ) {
     val colorScheme = when (style) {

@@ -1,6 +1,7 @@
 package dev.brahmkshatriya.echo.ui.player.audiofx
 
 import android.annotation.SuppressLint
+import android.app.Dialog
 import android.content.Intent
 import android.content.SharedPreferences
 import android.media.audiofx.AudioEffect
@@ -18,8 +19,6 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import dev.brahmkshatriya.echo.R
 import dev.brahmkshatriya.echo.databinding.DialogPlayerAudioFxBinding
 import dev.brahmkshatriya.echo.databinding.FragmentAudioFxBinding
-import dev.brahmkshatriya.echo.playback.audio.SoundSettings
-import dev.brahmkshatriya.echo.playback.listener.EffectsListener.Companion.BASS_BOOST
 import dev.brahmkshatriya.echo.playback.listener.EffectsListener.Companion.CHANGE_PITCH
 import dev.brahmkshatriya.echo.playback.listener.EffectsListener.Companion.CUSTOM_EFFECTS
 import dev.brahmkshatriya.echo.playback.listener.EffectsListener.Companion.PLAYBACK_SPEED
@@ -32,6 +31,7 @@ import dev.brahmkshatriya.echo.utils.ContextUtils.observe
 import dev.brahmkshatriya.echo.utils.PermsUtils.registerActivityResultLauncher
 import dev.brahmkshatriya.echo.utils.ui.AutoClearedValue.Companion.autoCleared
 import dev.brahmkshatriya.echo.utils.ui.RulerAdapter
+import dev.brahmkshatriya.echo.ui.theme.enableBackdropBlur
 import kotlinx.coroutines.launch
 import org.koin.androidx.viewmodel.ext.android.activityViewModel
 
@@ -61,7 +61,7 @@ class AudioEffectsBottomSheet : BottomSheetDialogFragment() {
             binding.audioFxDescription.isVisible = mediaId != null
             val mediaSettings =
                 requireContext().getFxPrefs(settings, mediaId?.hashCode()) ?: settings
-            binding.audioFxFragment.bind(mediaSettings) { onEqualizerClicked() }
+            binding.audioFxFragment.bind(mediaSettings)
         }
         observe(viewModel.playerState.current) {
             mediaId = it?.mediaItem?.mediaId
@@ -83,11 +83,15 @@ class AudioEffectsBottomSheet : BottomSheetDialogFragment() {
         }
     }
 
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        val dialog = super.onCreateDialog(savedInstanceState)
+        dialog.enableBackdropBlur()
+        return dialog
+    }
+
     companion object {
         @SuppressLint("SetTextI18n")
-        fun FragmentAudioFxBinding.bind(
-            settings: SharedPreferences, onEqualizerClicked: () -> Unit
-        ) {
+        fun FragmentAudioFxBinding.bind(settings: SharedPreferences) {
             val speed = settings.getInt(PLAYBACK_SPEED, speedRange.indexOf(1f))
             val adapter = RulerAdapter(object : RulerAdapter.Listener<Int> {
                 override fun intervalText(value: Int) = "${speedRange.getOrNull(value) ?: 1f}x"
@@ -107,20 +111,6 @@ class AudioEffectsBottomSheet : BottomSheetDialogFragment() {
             pitchSwitch.setOnCheckedChangeListener { _, isChecked ->
                 settings.edit { putBoolean(CHANGE_PITCH, isChecked) }
             }
-            spatialSlider.value = settings.getInt(SoundSettings.SPATIAL_WIDTH, 0).toFloat()
-            spatialSlider.addOnChangeListener { _, value, _ ->
-                settings.edit { putInt(SoundSettings.SPATIAL_WIDTH, value.toInt()) }
-            }
-            val clarity = if (settings.contains(SoundSettings.CLARITY)) {
-                settings.getInt(SoundSettings.CLARITY, 0)
-            } else {
-                settings.getInt(BASS_BOOST, 0)
-            }
-            claritySlider.value = clarity.toFloat()
-            claritySlider.addOnChangeListener { _, value, _ ->
-                settings.edit { putInt(SoundSettings.CLARITY, value.toInt()) }
-            }
-            equalizer.setOnClickListener { onEqualizerClicked() }
         }
 
         private fun openEqualizer(activity: ComponentActivity, sessionId: Int) {

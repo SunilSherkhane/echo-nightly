@@ -24,7 +24,7 @@
     </style>
 
     <style name="EchoBottomSheetStyle" parent="Widget.Material3.BottomSheet">
-        <item name="backgroundTint">?navBackground</item>
+        <item name="backgroundTint">@color/glass_surface</item>
         <item name="behavior_peekHeight">512dp</item>
     </style>
 
@@ -41,7 +41,7 @@
 
     <style name="EchoCardView">
         <item name="cardCornerRadius">?itemCorner</item>
-        <item name="cardBackgroundColor">?echoBackground</item>
+        <item name="cardBackgroundColor">@color/glass_surface</item>
     </style>
 
     <style name="EchoAppBarLayout" parent="Widget.Material3.AppBarLayout">

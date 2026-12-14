@@ -4,7 +4,6 @@ package dev.brahmkshatriya.echo.ui.settings
 import android.content.Context
 import android.os.Bundle
 import android.view.View
-import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SwitchPreferenceCompat
@@ -20,11 +19,9 @@ import dev.brahmkshatriya.echo.playback.PlayerService.Companion.streamQualities
 import dev.brahmkshatriya.echo.playback.listener.PlayerRadio.Companion.AUTO_START_RADIO
 import dev.brahmkshatriya.echo.ui.common.FragmentUtils.openFragment
 import dev.brahmkshatriya.echo.ui.player.PlayerViewModel.Companion.KEEP_QUEUE
-import dev.brahmkshatriya.echo.ui.settings.AudioEffectsFragment.Companion.AUDIO_FX
 import dev.brahmkshatriya.echo.utils.ContextUtils.SETTINGS_NAME
 import dev.brahmkshatriya.echo.utils.ui.prefs.MaterialListPreference
 import dev.brahmkshatriya.echo.utils.ui.prefs.MaterialSliderPreference
-import dev.brahmkshatriya.echo.utils.ui.prefs.TransitionPreference
 
 class SettingsPlayerFragment : BaseSettingsFragment() {
     override val title get() = getString(R.string.player)
@@ -51,15 +48,6 @@ class SettingsPlayerFragment : BaseSettingsFragment() {
                 isIconSpaceReserved = false
                 layoutResource = R.layout.preference_category
                 screen.addPreference(this)
-
-                TransitionPreference(context).apply {
-                    key = AUDIO_FX
-                    title = getString(R.string.audio_fx)
-                    summary = getString(R.string.audio_fx_summary)
-                    layoutResource = R.layout.preference
-                    isIconSpaceReserved = false
-                    addPreference(this)
-                }
 
                 MaterialListPreference(context).apply {
                     key = STREAM_QUALITY
@@ -152,18 +140,6 @@ class SettingsPlayerFragment : BaseSettingsFragment() {
                     setDefaultValue(250)
                     addPreference(this)
                 }
-            }
-        }
-
-        override fun onPreferenceTreeClick(preference: Preference): Boolean {
-            val view = listView.findViewById<View>(preference.key.hashCode())
-            return when (preference.key) {
-                AUDIO_FX -> {
-                    requireActivity().openFragment<AudioEffectsFragment>(view)
-                    true
-                }
-
-                else -> false
             }
         }
     }

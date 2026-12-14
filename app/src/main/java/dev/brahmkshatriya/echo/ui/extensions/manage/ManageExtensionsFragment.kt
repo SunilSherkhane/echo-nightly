@@ -109,7 +109,6 @@ class ManageExtensionsFragment : Fragment() {
             override fun onOpenClick(extension: Extension<*>) {
                 viewModel.onExtensionSelected(extension as MusicExtension)
                 parentFragmentManager.popBackStack()
-                parentFragmentManager.popBackStack()
             }
         })
 

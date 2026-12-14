@@ -145,7 +145,7 @@ class MediaMoreBottomSheet : BottomSheetDialogFragment(R.layout.dialog_media_mor
             getItemButtons(state?.item ?: item)
 
     private fun getPlayerButtons() = if (fromPlayer) listOf(
-        button("audio_fx", R.string.audio_fx, R.drawable.ic_equalizer) {
+        button("audio_fx", R.string.playback, R.drawable.ic_play_circle) {
             AudioEffectsBottomSheet().show(parentFragmentManager, null)
         },
         button("sleep_timer", R.string.sleep_timer, R.drawable.ic_snooze) {

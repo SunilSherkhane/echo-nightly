@@ -7,6 +7,12 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.media.AudioDeviceCallback
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -33,8 +39,11 @@ import dev.brahmkshatriya.echo.download.Downloader
 import dev.brahmkshatriya.echo.extensions.ExtensionLoader
 import dev.brahmkshatriya.echo.extensions.ExtensionUtils.extensionPrefId
 import dev.brahmkshatriya.echo.extensions.ExtensionUtils.prefs
+import dev.brahmkshatriya.echo.playback.audio.SoundSettings.OutputSettings
 import dev.brahmkshatriya.echo.playback.listener.AudioFocusListener
 import dev.brahmkshatriya.echo.playback.listener.EffectsListener
+import dev.brahmkshatriya.echo.playback.listener.EffectsListener.Companion.globalFx
+import dev.brahmkshatriya.echo.playback.listener.HistoryListener
 import dev.brahmkshatriya.echo.playback.listener.MediaSessionServiceListener
 import dev.brahmkshatriya.echo.playback.listener.PlayerEventListener
 import dev.brahmkshatriya.echo.playback.listener.PlayerRadio
@@ -77,6 +86,18 @@ class PlayerService : MediaLibraryService() {
         }
     }
     private val effects by lazy { EffectsListener(exoPlayer, this, state.session) }
+    private val historyListener by lazy { HistoryListener(player) }
+    private lateinit var player: ShufflePlayer
+
+    private lateinit var audioManager: AudioManager
+    private lateinit var audioHandler: Handler
+    private val usbDeviceCallback = object : AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(vararg devices: AudioDeviceInfo) = applyUsbOutputPreference()
+        override fun onAudioDevicesRemoved(vararg devices: AudioDeviceInfo) = applyUsbOutputPreference()
+    }
+    private val usbPreferenceListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == OutputSettings.PREFER_USB_DAC) applyUsbOutputPreference()
+    }
 
     private val downloader by inject<Downloader>()
     private val downloadFlow by lazy { downloader.flow }
@@ -84,9 +105,10 @@ class PlayerService : MediaLibraryService() {
     @OptIn(UnstableApi::class)
     override fun onCreate() {
         super.onCreate()
+        HistoryManager.init(this)
         setListener(MediaSessionServiceListener(this, getPendingIntent(this)))
 
-        val player = ShufflePlayer(exoPlayer)
+        player = ShufflePlayer(exoPlayer)
         scope.launch(Dispatchers.Main) {
             mediaChangeFlow.collect { (o, n) -> player.onMediaItemChanged(o, n) }
         }
@@ -113,7 +135,13 @@ class PlayerService : MediaLibraryService() {
             TrackingListener(player, scope, extensions, state.current, app.throwFlow)
         )
         player.addListener(effects)
+        player.addListener(historyListener)
         app.settings.registerOnSharedPreferenceChangeListener(listener)
+        globalFx().registerOnSharedPreferenceChangeListener(usbPreferenceListener)
+        audioManager = getSystemService(AudioManager::class.java)!!
+        audioHandler = Handler(Looper.getMainLooper())
+        audioManager.registerAudioDeviceCallback(usbDeviceCallback, audioHandler)
+        applyUsbOutputPreference()
 
         val notificationProvider = DefaultMediaNotificationProvider.Builder(this)
             .setChannelName(R.string.app_name)
@@ -125,6 +153,12 @@ class PlayerService : MediaLibraryService() {
     }
 
     override fun onDestroy() {
+        if (::player.isInitialized) {
+            historyListener.close()
+            HistoryManager.flush()
+        }
+        if (::audioManager.isInitialized) audioManager.unregisterAudioDeviceCallback(usbDeviceCallback)
+        globalFx().unregisterOnSharedPreferenceChangeListener(usbPreferenceListener)
         mediaSession?.run {
             player.release()
             release()
@@ -146,8 +180,25 @@ class PlayerService : MediaLibraryService() {
             .setIsSpeedChangeSupportRequired(true)
             .build()
 
+    private fun applyUsbOutputPreference() {
+        val prefer = globalFx().getBoolean(OutputSettings.PREFER_USB_DAC, true)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        if (!prefer) {
+            audioManager.clearCommunicationDevice()
+            return
+        }
+        val usb = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS).firstOrNull {
+            it.type == AudioDeviceInfo.TYPE_USB_DEVICE || it.type == AudioDeviceInfo.TYPE_USB_HEADSET
+        }
+        if (usb != null) audioManager.setCommunicationDevice(usb)
+        else audioManager.clearCommunicationDevice()
+    }
+
     @OptIn(UnstableApi::class)
     private fun createExoplayer() = run {
+        val outputPrefs = globalFx()
+        val allowSystemEffects = outputPrefs.getBoolean(OutputSettings.SYSTEM_AUDIO_EFFECTS, true)
+
         val audioAttributes = AudioAttributes.Builder()
             .setUsage(C.USAGE_MEDIA)
             .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
@@ -164,7 +215,7 @@ class PlayerService : MediaLibraryService() {
             .setRenderersFactory(RenderersFactory(this))
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_NETWORK)
-            .setAudioAttributes(audioAttributes, true)
+            .setAudioAttributes(audioAttributes, allowSystemEffects)
             .build()
             .also {
                 it.trackSelectionParameters = it.trackSelectionParameters

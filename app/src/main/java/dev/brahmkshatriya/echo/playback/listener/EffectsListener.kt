@@ -29,8 +29,10 @@ class EffectsListener(
     }
 
     private val settings: SharedPreferences = context.globalFx()
+    private val globalListener = OnSharedPreferenceChangeListener { _, _ -> applyCustomEffects() }
     init {
-        SoundSettings.refresh(settings)
+        settings.registerOnSharedPreferenceChangeListener(globalListener)
+        SoundSettings.refresh(settings, settings)
     }
     private var oldSettings = settings
     private fun applyCustomEffects() {
@@ -40,7 +42,7 @@ class EffectsListener(
         oldSettings = current
         current.registerOnSharedPreferenceChangeListener(listener)
         applyPlayback(current)
-        SoundSettings.refresh(current)
+        SoundSettings.refresh(current, settings)
     }
 
     private fun createEffects() = Effects()
@@ -62,7 +64,7 @@ class EffectsListener(
         context.broadcastAudioSession()
         audioSessionFlow.value = audioSessionId
         effects = createEffects()
-        SoundSettings.refresh(oldSettings)
+        SoundSettings.refresh(oldSettings, settings)
     }
 
     class Effects {
