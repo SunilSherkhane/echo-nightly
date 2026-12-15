@@ -49,6 +49,22 @@ import kotlin.random.Random
 class SettingsBottomSheet : BottomSheetDialogFragment(R.layout.dialog_settings) {
     private val viewModel by activityViewModel<LoginUserListViewModel>()
     private val downloadVM by activityViewModel<DownloadViewModel>()
+    private var collapsedPlayer: View? = null
+    private var collapsedPlayerVisibility = View.VISIBLE
+
+    override fun onStart() {
+        super.onStart()
+        val root = requireActivity().window?.decorView ?: return
+        collapsedPlayer = root.findViewById(R.id.player_collapsed_container)
+        collapsedPlayerVisibility = collapsedPlayer?.visibility ?: View.VISIBLE
+        collapsedPlayer?.visibility = View.GONE
+    }
+
+    override fun onStop() {
+        collapsedPlayer?.visibility = collapsedPlayerVisibility
+        collapsedPlayer = null
+        super.onStop()
+    }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val dialog = super.onCreateDialog(savedInstanceState)
